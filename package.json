@@ -1,0 +1,36 @@
+{
+  "name": "porchlight",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "test": "node --import tsx --test tests/*.test.ts",
+    "typecheck": "tsc --noEmit",
+    "setup": "tsx scripts/setup.ts",
+    "keys": "node -e \"const c=require('crypto');console.log('DATA_KEY='+c.randomBytes(32).toString('base64'));console.log('SIGNUP_CODE='+c.randomBytes(12).toString('base64url'))\"",
+    "vercel-build": "tsx scripts/setup.ts --if-present && next build"
+  },
+  "dependencies": {
+    "@electric-sql/pglite": "^0.6.4",
+    "@fontsource-variable/figtree": "^6.0.0",
+    "@fontsource/gabarito": "^6.0.0",
+    "next": "^16.5.3",
+    "pg": "^8.23.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "server-only": "^0.0.1"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.8",
+    "@types/pg": "^8.23.1",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "tsx": "^4.23.18",
+    "typescript": "^5.9.3"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

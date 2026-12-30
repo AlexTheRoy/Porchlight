@@ -1,0 +1,20 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { createServer } from "node:http";
+import { readWithAi } from "../lib/ai";
+import { csv } from "../lib/csv";
+test("AI reader stays off until the agreement switch is set, and cannot add anything", async () => {
+  let calls = 0, status = 200;
+  const srv = createServer((_, res) => { calls++; res.statusCode = status; res.setHeader("content-type", "application/json");
+    res.end(JSON.stringify({ content: [{ type: "tool_use", input: { items: [{ name: "Eliquis", detail: "5 mg" }, { name: "Warfarin", detail: "2 mg" }, { name: "Jardiance", detail: "25 mg" }] } }] })); });
+  await new Promise<void>((r) => srv.listen(0, r));
+  Object.assign(process.env, { AI_READER: "on", ANTHROPIC_API_KEY: "test", AI_MODEL: "test", AI_BASE_URL: `http://127.0.0.1:${(srv.address() as any).port}` });
+  const said = "the Eliquis 5 mg one and Jardiance";
+  assert.equal(await readWithAi("meds", said), undefined); assert.equal(calls, 0);
+  process.env.AI_AGREEMENT_SIGNED = "true";
+  assert.deepEqual(await readWithAi("meds", said), [{ name: "Eliquis", detail: "5 mg", needs: false }, { name: "Jardiance", detail: "", needs: true }]);
+  assert.equal(await readWithAi("worry", said), undefined);
+  status = 500; assert.equal(await readWithAi("meds", said), undefined);
+  srv.close();
+});
+test("spreadsheet export is safe", () => { assert.equal(csv([['=1+1', 'a"b', null]]), `"'=1+1","a""b",""`); });
