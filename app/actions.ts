@@ -5,6 +5,7 @@ import { q, tx, id, audit, allow, isUuid, dbReady } from "@/lib/db";
 import { signIn, signOut, requireUser, ipKey } from "@/lib/auth";
 import { checkPassword, hashPassword, hashToken, newToken, safeEqual } from "@/lib/crypto";
 import { county } from "@/lib/counties";
+import { checkClient, personKey, MAX_ROWS, type NewClient } from "@/lib/import";
 export type Result = { error?: string; ok?: string; link?: string } | null;
 const str = (f: FormData, k: string, max = 120) => String(f.get(k) ?? "").trim().slice(0, max);
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -75,6 +76,27 @@ export async function addClient(_: Result, f: FormData): Promise<Result> {
   await q("insert into clients (id,agency_id,first_name,last_name,birth_year,county,lang,plan_status,phone,email) values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)", [cid, u.agencyId, first, last, year, place, lang, plan, str(f, "phone", 40), email]);
   await audit("added client", { agency: u.agencyId, user: u.id, client: cid });
   redirect("/app/clients/" + cid);
+}
+export async function importClients(rows: NewClient[]): Promise<{ error?: string; added?: number; already?: number }> {
+  const u = await requireUser();
+  if (!Array.isArray(rows) || !rows.length) return { error: "There are no clients to add." };
+  if (rows.length > MAX_ROWS) return { error: `Please upload ${MAX_ROWS.toLocaleString("en-US")} clients or fewer at a time.` };
+  if (!(await allow("import:" + u.agencyId, 20, 60))) return { error: SLOW };
+  const good: NewClient[] = [];
+  for (const r of rows) { const { client } = checkClient(r && typeof r === "object" ? r : {}); if (!client) return { error: "Some rows could not be read. Nothing was added. Please choose the file again." }; good.push(client); }
+  const added = await tx(async (t) => {
+    // Lock the agency so two uploads at once cannot add the same person twice.
+    await t("select 1 from agencies where id=$1 for update", [u.agencyId]);
+    const have = new Set((await t("select first_name, last_name, birth_year from clients where agency_id=$1", [u.agencyId])).map((c) => personKey({ first: c.first_name, last: c.last_name, year: c.birth_year })));
+    const fresh = good.filter((c) => { const k = personKey(c); if (have.has(k)) return false; have.add(k); return true; });
+    if (fresh.length) await t(`insert into clients (id,agency_id,first_name,last_name,birth_year,county,lang,plan_status,phone,email)
+      select x.id, $1, x.f, x.l, x.y, x.c, x.g, x.p, x.h, x.e from unnest($2::uuid[],$3::text[],$4::text[],$5::int[],$6::text[],$7::text[],$8::text[],$9::text[],$10::text[]) as x(id,f,l,y,c,g,p,h,e)`,
+      [u.agencyId, fresh.map(() => id()), ...(["first", "last", "year", "county", "lang", "plan", "phone", "email"] as const).map((k) => fresh.map((c) => c[k]))]);
+    await t("insert into audit (agency_id,user_id,action) values ($1,$2,$3)", [u.agencyId, u.id, `uploaded ${fresh.length} clients`]);
+    return fresh.length;
+  });
+  revalidatePath("/app");
+  return { added, already: good.length - added };
 }
 async function mine(cid: string) {
   const u = await requireUser();
