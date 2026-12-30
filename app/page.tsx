@@ -22,8 +22,8 @@ export default function Home() {
       <div className="two"><div style={{ paddingBottom: 60 }}>
         <h1>197,762 Texans were in Medicare plans that will not be back in 2027.</h1>
         <p className="lead">Porchlight helps your agency find the clients affected, gets them ready before you talk, and keeps their doctors and medications in one place.</p>
-        <div className="row"><a className="btn ghost" href="#counties">See your county</a><a href="#start" style={{ color: "#fff" }}>Or book a 20-minute call</a></div>
-        <p style={{ marginTop: 24, fontSize: 15, color: "#cbd5f7" }}>Members counted September 2026. Some may be moved to another plan by their carrier.</p>
+        <div className="row"><a className="btn ghost" href="#counties">See your county</a><a href="#start" style={{ color: "var(--on)" }}>Or book a 20-minute call</a></div>
+        <p style={{ marginTop: 24, fontSize: 15, color: "var(--on3)" }}>Members counted September 2026. Some may be moved to another plan by their carrier.</p>
       </div><Porch /></div></div></header>
     <section className="clock sun"><div className="wrap row"><strong className="big">{d.big}</strong><p>{d.text}</p></div></section>
     <main>
@@ -47,6 +47,6 @@ export default function Home() {
           <div><label htmlFor="l-counties">Counties you serve</label><input id="l-counties" name="counties" maxLength={400} /></div>
           <div className="hide" aria-hidden="true"><label htmlFor="l-web">Website</label><input id="l-web" name="website" tabIndex={-1} autoComplete="off" /></div></Form></div></div></section>
     </main>
-    <footer className="foot"><div className="wrap"><strong style={{ color: "#fff", fontSize: 19 }}>Porchlight, by InsureTech.dev</strong><p style={{ marginTop: 8, maxWidth: "62em" }}>A technology platform in testing for licensed insurance agencies, not an insurance producer. It is not affiliated with or endorsed by Medicare or any government agency.</p></div></footer>
+    <footer className="foot"><div className="wrap"><strong style={{ color: "var(--on)", fontSize: 19 }}>Porchlight, by InsureTech.dev</strong><p style={{ marginTop: 8, maxWidth: "62em" }}>A technology platform in testing for licensed insurance agencies, not an insurance producer. It is not affiliated with or endorsed by Medicare or any government agency.</p></div></footer>
   </>;
 }

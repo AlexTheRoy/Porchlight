@@ -18,7 +18,7 @@ const F = [["book", "Medicare clients"], ["share", "Clients who finish, %"], ["m
 export function Calculator() {
   const [v, set] = useState({ book: "600", share: "30", mins: "25", wage: "35" });
   const x = (k: keyof typeof v) => Math.max(0, Number(v[k]) || 0), hours = (x("book") * Math.min(100, x("share")) / 100) * x("mins") / 60, n = (y: number) => Math.round(y).toLocaleString("en-US");
-  return <div className="two mid"><div><h2>Give open enrollment some breathing room.</h2><p style={{ margin: "14px 0 24px", color: "#dfe5fb" }}>Use your own numbers. The starting values are examples, not results.</p>
+  return <div className="two mid"><div><h2>Give open enrollment some breathing room.</h2><p style={{ margin: "14px 0 24px", color: "var(--on2)" }}>Use your own numbers. The starting values are examples, not results.</p>
     <div className="fields">{F.map(([k, l]) => <div key={k}><label htmlFor={"c-" + k}>{l}</label><input id={"c-" + k} type="number" min="0" value={v[k]} onChange={(e) => set({ ...v, [k]: e.target.value })} /></div>)}</div></div>
     <div aria-live="polite"><div className="big" style={{ fontSize: "clamp(58px,8.5vw,108px)", color: "var(--sun)" }}>{n(hours)} hours</div><p style={{ marginTop: 12, fontSize: 21 }}>of prep back this season, worth ${n(hours * x("wage"))} in staff time.</p></div></div>;
 }
